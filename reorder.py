@@ -29,18 +29,27 @@ def make_report(source):
     return sorted(report, key=lambda item: (-item[3], item[0]))
 
 
+def write_report(destination, report):
+    writer = csv.writer(destination, lineterminator="\n")
+    writer.writerow(["sku", "on_hand", "target_stock", "order_quantity"])
+    writer.writerows(report)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("snapshot", help="path to inventory CSV")
+    parser.add_argument("-o", "--output", help="save to a new CSV file")
     args = parser.parse_args()
     try:
         with open(args.snapshot, encoding="utf-8-sig", newline="") as source:
             report = make_report(source)
+        if args.output is None:
+            write_report(sys.stdout, report)
+        else:
+            with open(args.output, "x", encoding="utf-8", newline="") as destination:
+                write_report(destination, report)
     except (OSError, UnicodeError, ValueError, csv.Error) as error:
         parser.exit(2, f"{error}\n")
-    writer = csv.writer(sys.stdout, lineterminator="\n")
-    writer.writerow(["sku", "on_hand", "target_stock", "order_quantity"])
-    writer.writerows(report)
 
 
 if __name__ == "__main__":

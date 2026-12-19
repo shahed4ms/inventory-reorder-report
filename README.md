@@ -16,6 +16,12 @@ PAPER-A4,8,19,11
 LABELS-S,3,10,7
 ```
 
+To save the report, pass a new filename with `--output`. The command exits with an error if that file already exists.
+
+```sh
+python3 reorder.py inventory.csv --output purchase-list.csv
+```
+
 Each input row needs a unique SKU and non-negative whole numbers for on-hand units, daily unit sales, lead time in days, and safety-stock units. Incorrect records produce a line-specific error before the report is printed.
 
 The model assumes steady demand and lead times. It omits outstanding orders, case sizes, and supplier minimums.
