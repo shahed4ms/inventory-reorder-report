@@ -22,6 +22,8 @@ To save the report, pass a new filename with `--output`. The command exits with 
 python3 reorder.py inventory.csv --output purchase-list.csv
 ```
 
+Use `--min-quantity` to show only SKUs that need at least that many units. For example, `python3 reorder.py inventory.csv --min-quantity 11` shows only PAPER-A4 from the sample. This filters the report without changing the calculated order quantities.
+
 Each input row needs a unique SKU and non-negative whole numbers for on-hand units, daily unit sales, lead time in days, and safety-stock units. Incorrect records produce a line-specific error before the report is printed.
 
 The model assumes steady demand and lead times. It omits outstanding orders, case sizes, and supplier minimums.

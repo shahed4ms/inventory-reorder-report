@@ -5,7 +5,7 @@ import csv
 import sys
 
 
-def make_report(source):
+def make_report(source, min_quantity=1):
     reader = csv.DictReader(source)
     if reader.fieldnames != ["sku", "on_hand", "daily_sales", "lead_days", "buffer"]:
         raise ValueError("expected columns: sku,on_hand,daily_sales,lead_days,buffer")
@@ -24,8 +24,9 @@ def make_report(source):
             raise ValueError(f"line {reader.line_num}: invalid or duplicate stock record")
         seen.add(sku)
         target = daily_sales * lead_days + buffer
-        if on_hand < target:
-            report.append((sku, on_hand, target, target - on_hand))
+        shortage = target - on_hand
+        if shortage >= min_quantity:
+            report.append((sku, on_hand, target, shortage))
     return sorted(report, key=lambda item: (-item[3], item[0]))
 
 
@@ -39,10 +40,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("snapshot", help="path to inventory CSV")
     parser.add_argument("-o", "--output", help="save to a new CSV file")
+    parser.add_argument("--min-quantity", type=int, default=1,
+                        help="show only shortages of at least this many units (default: 1)")
     args = parser.parse_args()
+    if args.min_quantity < 1:
+        parser.error("minimum quantity must be positive")
     try:
         with open(args.snapshot, encoding="utf-8-sig", newline="") as source:
-            report = make_report(source)
+            report = make_report(source, args.min_quantity)
         if args.output is None:
             write_report(sys.stdout, report)
         else:
